@@ -6,7 +6,7 @@ import { IoMdCloseCircleOutline } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
 import { CiImageOn } from "react-icons/ci";
 
-const ChatContainer = ({ isChatOpen, setIsChatOpen }) => {
+const ChatContainer = ({ isChatOpen, setIsChatOpen, selectedUser }) => {
   const scrollEnd = useRef();
 
   useEffect(() => {
@@ -22,10 +22,10 @@ const ChatContainer = ({ isChatOpen, setIsChatOpen }) => {
       <div className="flex items-center justify-between px-4 py-3 bg-[#1c1f3a]/50 border-b border-gray-700 shadow">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <img src={assets.profile_martin} alt="" className="w-9 h-9 rounded-full border border-gray-500" />
-            <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border border-gray-800"></span>
+            <img src={selectedUser.profilePic} alt="" className="w-9 h-9 rounded-full border border-gray-500" />
+            <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border border-gray-800 ${selectedUser.onlineStatus === "online" ? "bg-green-400" : "bg-gray-400"}`}></span>
           </div>
-          <p className="font-semibold text-white">Martin Johnson</p>
+          <p className="font-semibold text-white">{selectedUser.fullName}</p>
         </div>
         <div className="flex items-center gap-1">
           <IoInformationCircleOutline className="w-6 h-full hidden md:block cursor-pointer" />
@@ -40,7 +40,7 @@ const ChatContainer = ({ isChatOpen, setIsChatOpen }) => {
           return (
             <div key={index} className={`flex items-end gap-2 ${isMe ? "justify-end" : "justify-start"}`}>
               {!isMe && (
-                <img src={assets.profile_martin} alt="" className="w-7 h-7 rounded-full" />
+                <img src={selectedUser.profilePic} alt="" className="w-7 h-7 rounded-full" />
               )}
               <div className={`max-w-[75%] px-3 py-2 rounded-2xl shadow ${isMe ? "bg-violet-600/70 text-white rounded-br-none" : "bg-gray-800/70 text-gray-100 rounded-bl-none"}`}>
                 {msg.image ? (

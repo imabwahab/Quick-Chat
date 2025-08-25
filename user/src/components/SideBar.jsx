@@ -3,7 +3,7 @@ import assets, { userDummyData } from "../assets/assets";
 import { useNavigate } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 
-const SideBar = ({ isChatOpen, setIsChatOpen }) => {
+const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
 
@@ -61,11 +61,14 @@ const SideBar = ({ isChatOpen, setIsChatOpen }) => {
       <div className="flex-1 overflow-y-auto px-2 md:px-3 space-y-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
         {filteredUsers.length > 0 ? (
           filteredUsers.map((user, index) => {
-            const isOnline = index % 2 === 0; // demo, replace with real status
+            
             return (
               <div
                 key={user._id}
-                onClick={() => setIsChatOpen(user)}
+                onClick={() => {
+                  setIsChatOpen(user)
+                  HandleSelectedUser(user)
+                }}
                 className={`flex items-center justify-between gap-3 px-4 py-3 cursor-pointer rounded-lg transition 
                   ${
                     isChatOpen?._id === user._id
@@ -83,7 +86,7 @@ const SideBar = ({ isChatOpen, setIsChatOpen }) => {
                     />
                     <span
                       className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#1c1f3a] 
-                      ${isOnline ? "bg-green-500" : "bg-gray-500"}`}
+                      ${user.onlineStatus === "online" ? "bg-green-500" : "bg-gray-500"}`}
                     ></span>
                   </div>
 
@@ -93,10 +96,10 @@ const SideBar = ({ isChatOpen, setIsChatOpen }) => {
                     </span>
                     <span
                       className={`text-xs truncate ${
-                        isOnline ? "text-green-400" : "text-gray-400"
+                        user.onlineStatus === "online" ? "text-green-400" : "text-gray-400"
                       }`}
                     >
-                      {isOnline ? "online" : "offline"}
+                      {user.onlineStatus}
                     </span>
                   </div>
                 </div>

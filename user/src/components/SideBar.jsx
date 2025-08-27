@@ -31,7 +31,7 @@ const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
           <div className="absolute top-full right-0 mt-2 z-20 w-36 p-3 rounded-md bg-[#282142] border border-gray-600 text-gray-100 shadow-lg hidden group-hover:block animate-fadeIn">
             <button
               className="w-full text-left text-sm py-1 hover:text-blue-400 transition"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/profile")}
             >
               Edit Profile
             </button>

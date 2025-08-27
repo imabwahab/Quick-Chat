@@ -13,12 +13,12 @@ const HomePage = () => {
   };
 
   return (
-    <div className="text-white h-screen w-full px-4 py-6">
+    <div className="text-white h-screen w-full px-10 py-6">
       <div
         className={`border-2 border-gray-600 rounded-2xl grid relative h-full backdrop-blur-xl
           ${isChatOpen 
-            ? "md:grid-cols-[1fr_1.5fr_1fr]"  // three-column layout when chat is open
-            : "md:grid-cols-[1fr_2fr]"}       // two-column layout when chat is closed
+            ? "md:grid-cols-[1fr_2fr_1fr]"  
+            : "md:grid-cols-[1fr_2fr]"}      
         `}
       >
         {/* Sidebar */}

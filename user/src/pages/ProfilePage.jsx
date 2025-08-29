@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { RxAvatar } from "react-icons/rx";
 import assets from '../assets/assets';
+import { IoMdCloseCircleOutline } from 'react-icons/io';
+import { useNavigate } from 'react-router-dom';
 
 const ProfilePage = () => {
   const [imagePreview, setImagePreview] = useState(null);
 
+  const navigate = useNavigate();
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -12,15 +15,25 @@ const ProfilePage = () => {
     }
   };
 
+  const handleProfileSubmit = () => {
+    navigate('/');
+  }
+
   return (
-    <div className='h-[100vh] flex items-center justify-center  px-4 py-12'>
-     
-      <div className='bg-[#1c1f3a]/90 w-full max-w-5xl px-10 py-5 rounded-2xl shadow-2xl border border-gray-700 flex flex-col md:flex-row gap-10'>
+    <div className='h-screen backdrop-blur-3xl md:backdrop-blur-2xl flex items-center justify-center  px-4 py-12'>
+
+      <div className='bg-[#1c1f3a]/10 backdrop-blur-2xl w-full max-w-5xl px-6 md:px-10 py-5 rounded-2xl shadow-2xl border border-gray-700 flex flex-col md:flex-row gap-10'>
 
         {/* Profile Form */}
         <div className='flex-1'>
-          <h2 className='text-3xl font-bold text-white mb-8'>Edit Profile</h2>
-          <form className='flex flex-col gap-3'>
+          <div className='justify-between flex items-center mb-8 '>
+            <h2 className='text-3xl font-bold text-white '>Edit Profile</h2>
+            <div className=" p-2 items-center flex justify-end md:hidden text-white ">
+              <IoMdCloseCircleOutline className="w-8 h-8 items-end cursor-pointer " onClick={() => navigate('/')} />
+            </div>
+          </div>
+
+          <form onSubmit={() => handleProfileSubmit()} className='flex flex-col gap-3'>
 
             {/* Profile Picture Upload */}
             <div>
@@ -33,7 +46,7 @@ const ProfilePage = () => {
                     className='h-16 w-16 object-cover rounded-full border-2 border-indigo-500 shadow'
                   />
                 ) : (
-                  <div className='h-16 w-16 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 text-xl border border-gray-600'>
+                  <div className='h-16 w-16 rounded-full bg-[#1c1f3a]/50 flex items-center justify-center text-gray-400 text-xl border border-gray-600'>
                     <RxAvatar />
                   </div>
                 )}
@@ -59,7 +72,7 @@ const ProfilePage = () => {
                 type="text"
                 id="profileName"
                 placeholder='Enter your name'
-                className='w-full px-4 py-3 rounded-lg bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500'
+                className='w-full px-4 py-3 rounded-lg bg-[#1c1f3a]/50 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500'
               />
             </div>
 
@@ -70,7 +83,7 @@ const ProfilePage = () => {
                 id="bio"
                 placeholder='Write something about yourself...'
                 rows="4"
-                className='w-full px-4 py-3 rounded-lg bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none'
+                className='w-full px-4 py-3 rounded-lg bg-[#1c1f3a]/50 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none'
               />
             </div>
 
@@ -89,7 +102,7 @@ const ProfilePage = () => {
           <img
             src={assets.logo_icon}
             alt="Logo"
-            className='max-h-64 object-contain drop-shadow-lg hover:grayscale-0 transition duration-300'
+            className='max-h-64 h-46 object-contain drop-shadow-lg hover:grayscale-0 transition duration-300'
           />
         </div>
       </div>

@@ -1,11 +1,11 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import assets, { userDummyData } from "../assets/assets";
-import { useNavigate } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
 
 const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
-  const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const navigate = useNavigate();
 
   // Filter users based on search input
   const filteredUsers = useMemo(() => {
@@ -14,8 +14,13 @@ const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
     );
   }, [search]);
 
+  const [active, setActive] = useState(false);
+  const handleOption = () => {
+    setActive(!active);
+  }
+
   return (
-    <div className="h-[65vh] md:h-full w-full flex flex-col bg-gradient-to-b from-[#1c1f3a]/80 to-[#14162c]/90 backdrop-blur-xl border-r rounded-tl-xl rounded-bl-xl border-gray-700  overflow-hidden shadow-xl">
+    <div className="h-full md:h-full w-full flex flex-col bg-gradient-to-b from-[#1c1f3a]/80 to-[#14162c]/90 backdrop-blur-xl border-r border-gray-700  overflow-hidden shadow-xl">
 
       {/* Header Section */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700 shadow-sm">
@@ -27,8 +32,9 @@ const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
             src={assets.menu_icon}
             alt="Menu"
             className="w-6 cursor-pointer opacity-80 hover:opacity-100 transition"
+            onClick={() => handleOption()}
           />
-          <div className="absolute top-full right-0 mt-2 z-20 w-36 p-3 rounded-md bg-[#282142] border border-gray-600 text-gray-100 shadow-lg hidden group-hover:block animate-fadeIn">
+          <div className={`absolute top-full right-0 mt-2 z-20 w-36 p-3 rounded-md bg-[#282142] border border-gray-600 text-gray-100 shadow-lg ${active ? 'block' : 'hidden'} animate-fadeIn`}>
             <button
               className="w-full text-left text-sm py-1 hover:text-blue-400 transition"
               onClick={() => navigate("/profile")}
@@ -61,19 +67,18 @@ const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
       <div className="flex-1 overflow-y-auto px-2 md:px-3 space-y-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
         {filteredUsers.length > 0 ? (
           filteredUsers.map((user, index) => {
-            
+
             return (
               <div
                 key={user._id}
                 onClick={() => {
-                  setIsChatOpen(user)
+                  setIsChatOpen(true)
                   HandleSelectedUser(user)
                 }}
                 className={`flex items-center justify-between gap-3 px-4 py-3 cursor-pointer rounded-lg transition 
-                  ${
-                    isChatOpen?._id === user._id
-                      ? "bg-blue-500/20 border border-blue-400"
-                      : "hover:bg-white/5"
+                  ${isChatOpen?._id === user._id
+                    ? "bg-blue-500/20 border border-blue-400"
+                    : "hover:bg-white/5"
                   }`}
               >
                 {/* Left: Profile + Name + Status */}
@@ -90,14 +95,13 @@ const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
                     ></span>
                   </div>
 
-                  <div className="hidden md:flex flex-col min-w-0">
+                  <div className="flex flex-col min-w-0">
                     <span className="font-medium text-white truncate">
                       {user.fullName}
                     </span>
                     <span
-                      className={`text-xs truncate ${
-                        user.onlineStatus === "online" ? "text-green-400" : "text-gray-400"
-                      }`}
+                      className={`text-xs truncate ${user.onlineStatus === "online" ? "text-green-400" : "text-gray-400"
+                        }`}
                     >
                       {user.onlineStatus}
                     </span>

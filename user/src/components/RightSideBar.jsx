@@ -1,17 +1,22 @@
-import React from "react";
 import assets, { imagesDummyData } from "../assets/assets";
+import { IoMdCloseCircleOutline } from "react-icons/io";
 
-const RightSideBar = ({ isChatOpen, selectedUser }) => {
+const RightSideBar = ({ selectedUser, setIsChatOpen, setIsInfoOpen }) => {
+  const HandleClose = () => {
+    setIsChatOpen(true);
+    setIsInfoOpen(false);
+  }
   return (
-    isChatOpen && (
+    (
       <div
-        className={`h-[65vh] md:h-full w-full relative flex flex-col 
+        className={`h-full md:h-full w-full relative flex flex-col 
         bg-gradient-to-b from-[#1c1f3a]/80 to-[#14162c]/90 
         backdrop-blur-xl border-l border-gray-700 
-        overflow-y-auto shadow-xl 
-        rounded-tr-xl rounded-br-xl 
-        ${selectedUser ? "max-md:hidden" : ""}`}
+        overflow-y-auto shadow-xl `}
       >
+        <div className=" p-2 items-center flex justify-end md:hidden text-white ">
+          <IoMdCloseCircleOutline className="w-8 h-8 items-end cursor-pointer " onClick={() => HandleClose()} />
+        </div>
         {/* User Info */}
         <div className="pt-5 flex flex-col items-center gap-2 px-6 text-center">
           <div className="relative ">

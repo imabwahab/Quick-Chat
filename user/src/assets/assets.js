@@ -16,6 +16,7 @@ import pic3 from './pic3.png'
 import pic4 from './pic4.png'
 import img1 from './img1.jpg'
 import img2 from './img2.jpg'
+import avatar_icon from './avatar_icon.png'
 
 const assets = {
     logo_big,
@@ -24,7 +25,8 @@ const assets = {
     menu_icon,
     code,
     bgImage,
-    profile_martin
+    profile_martin,
+    avatar_icon
 }
 
 export default assets;

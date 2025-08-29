@@ -6,7 +6,8 @@ import { IoMdCloseCircleOutline } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
 import { CiImageOn } from "react-icons/ci";
 
-const ChatContainer = ({ isChatOpen, setIsChatOpen, selectedUser }) => {
+const ChatContainer = ({ isChatOpen, setIsChatOpen, selectedUser, isInfoOpen, setIsInfoOpen }) => {
+
   const scrollEnd = useRef();
 
   useEffect(() => {
@@ -15,21 +16,33 @@ const ChatContainer = ({ isChatOpen, setIsChatOpen, selectedUser }) => {
     }
   }, [messagesDummyData]);
 
+  const HandleInfo = () => {
+    setIsInfoOpen(!isInfoOpen);
+    setIsChatOpen(false);
+  }
+
+  const HandleClose = () => {
+    setIsChatOpen(false)
+  }
+
   return isChatOpen ? (
-    <div className="h-[65vh] md:h-full flex flex-col relative backdrop-blur-2xl border border-gray-700  overflow-hidden">
-      
+    <div className={`h-full w-full md:h-full flex flex-col relative backdrop-blur-2xl border border-gray-700  overflow-hidden ${isChatOpen ? 'flex' : 'hidden'} `}>
+
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-[#1c1f3a]/50 border-b border-gray-700 shadow">
+
         <div className="flex items-center gap-3">
           <div className="relative">
             <img src={selectedUser.profilePic} alt="" className="w-9 h-9 rounded-full border border-gray-500" />
             <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border border-gray-800 ${selectedUser.onlineStatus === "online" ? "bg-green-400" : "bg-gray-400"}`}></span>
           </div>
+
           <p className="font-semibold text-white">{selectedUser.fullName}</p>
         </div>
-        <div className="flex items-center gap-1">
-          <IoInformationCircleOutline className="w-6 h-full hidden md:block cursor-pointer" />
-          <IoMdCloseCircleOutline className="w-6 h-full cursor-pointer" onClick={() => setIsChatOpen(false)} />
+
+        <div className="flex text-white items-center gap-1">
+          <IoInformationCircleOutline className="w-6 h-full md:hidden block cursor-pointer" onClick={() => HandleInfo()} />
+          <IoMdCloseCircleOutline className="w-6 h-full cursor-pointer " onClick={() => HandleClose()} />
         </div>
       </div>
 
@@ -65,13 +78,13 @@ const ChatContainer = ({ isChatOpen, setIsChatOpen, selectedUser }) => {
           <CiImageOn alt="upload" className="w-6 opacity-70 hover:opacity-100 transition" />
         </label>
         <input type="file" id="media" accept="image/png, image/jpeg, image/jpg" className="hidden" />
-        
-        <input 
-          type="text" 
-          placeholder="Type a message..." 
+
+        <input
+          type="text"
+          placeholder="Type a message..."
           className="flex-1 px-4 py-2 bg-gray-800/70 rounded-full text-sm text-white focus:outline-none border border-gray-600"
         />
-        
+
         <button className="bg-violet-600 hover:bg-violet-700 p-2 rounded-full text-white font-semibold transition">
           <IoSend />
         </button>

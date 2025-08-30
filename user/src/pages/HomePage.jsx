@@ -16,7 +16,7 @@ const HomePage = () => {
 
   return (
     <div>
-      <div className="hidden md:block text-white h-screen w-full px-10 py-6">
+      <div className="hidden md:block text-white h-screen w-full px-10 lg:px-20 backdrop-blur-2xl py-6">
 
         {/* Website Mode */}
         <div

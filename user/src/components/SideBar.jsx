@@ -42,7 +42,8 @@ const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
               Edit Profile
             </button>
             <hr className="my-2 border-gray-600" />
-            <button className="w-full text-left text-sm py-1 hover:text-red-400 transition">
+            <button className="w-full text-left text-sm py-1 hover:text-red-400 transition"
+            onClick={() => navigate("/login")}>
               Logout
             </button>
           </div>

@@ -1,127 +1,201 @@
-import { useState, useMemo } from "react";
-import assets, { userDummyData } from "../assets/assets";
+import { useEffect, useMemo, useState } from "react";
+import assets from "../assets/assets";
 import { FiSearch } from "react-icons/fi";
+import { HiOutlineDotsVertical } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
+import { useChat } from "../context/ChatContext";
+import { useAuth } from "../context/AuthContext";
+import { formatChatListTime } from "../lib/utils";
 
-const SideBar = ({ isChatOpen, setIsChatOpen, HandleSelectedUser }) => {
+// One-line preview text for a conversation's latest message.
+const previewText = (last) => {
+  if (!last) return "Tap to start chatting";
+  const body = last.image ? "📷 Photo" : last.text || "";
+  return last.fromMe ? `You: ${body}` : body;
+};
+
+const SideBar = () => {
   const [search, setSearch] = useState("");
+  const [active, setActive] = useState(false);
   const navigate = useNavigate();
 
-  // Filter users based on search input
+  const {
+    users,
+    selectedUser,
+    setSelectedUser,
+    unseenMessages,
+    lastMessages,
+    setUnseenMessages,
+    getUsers,
+    getMessages,
+  } = useChat();
+  const { logout, onlineUsers, authUser } = useAuth();
+
+  useEffect(() => {
+    getUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onlineUsers]);
+
+  // Filter by search, then sort by most-recent conversation (no messages last, A–Z).
   const filteredUsers = useMemo(() => {
-    return userDummyData.filter((user) =>
+    const matches = users.filter((user) =>
       user.fullName.toLowerCase().includes(search.toLowerCase())
     );
-  }, [search]);
+    return [...matches].sort((a, b) => {
+      const ta = lastMessages[a._id]?.createdAt;
+      const tb = lastMessages[b._id]?.createdAt;
+      if (ta && tb) return new Date(tb) - new Date(ta);
+      if (ta) return -1;
+      if (tb) return 1;
+      return a.fullName.localeCompare(b.fullName);
+    });
+  }, [users, search, lastMessages]);
 
-  const [active, setActive] = useState(false);
-  const handleOption = () => {
-    setActive(!active);
-  }
+  const handleSelect = (user) => {
+    setSelectedUser(user);
+    getMessages(user._id);
+    setUnseenMessages((prev) => {
+      const next = { ...prev };
+      delete next[user._id];
+      return next;
+    });
+  };
 
   return (
-    <div className="h-full md:h-full w-full flex flex-col bg-gradient-to-b from-[#1c1f3a]/80 to-[#14162c]/90 backdrop-blur-xl border-r border-gray-700  overflow-hidden shadow-xl">
+    <div className="h-full w-full flex flex-col bg-surface border-r border-line overflow-hidden">
 
-      {/* Header Section */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700 shadow-sm">
-        <img src={assets.logo} alt="App Logo" className="w-28 md:w-32 opacity-90" />
+      {/* Header */}
+      <div
+        className="flex items-center justify-between px-5 py-4 border-b border-line"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(86,168,255,0.07) 0%, transparent 100%)",
+        }}
+      >
+        <div className="flex items-center gap-2">
+          <img src={assets.logo_icon} alt="" className="w-7 h-7" />
+          <span className="font-display font-semibold text-lg tracking-tight text-fg">
+            QuickChat
+          </span>
+        </div>
 
-        {/* Profile Dropdown */}
-        <div className="relative group">
-          <img
-            src={assets.menu_icon}
-            alt="Menu"
-            className="w-6 cursor-pointer opacity-80 hover:opacity-100 transition"
-            onClick={() => handleOption()}
-          />
-          <div className={`absolute top-full right-0 mt-2 z-20 w-36 p-3 rounded-md bg-[#282142] border border-gray-600 text-gray-100 shadow-lg ${active ? 'block' : 'hidden'} animate-fadeIn`}>
-            <button
-              className="w-full text-left text-sm py-1 hover:text-blue-400 transition"
-              onClick={() => navigate("/profile")}
-            >
-              Edit Profile
-            </button>
-            <hr className="my-2 border-gray-600" />
-            <button className="w-full text-left text-sm py-1 hover:text-red-400 transition"
-            onClick={() => navigate("/login")}>
-              Logout
-            </button>
-          </div>
+        <div className="relative">
+          <button
+            onClick={() => setActive(!active)}
+            className="p-2 -mr-2 rounded-lg text-muted hover:text-fg hover:bg-surface2 transition"
+            aria-label="Menu"
+          >
+            <HiOutlineDotsVertical className="w-5 h-5" />
+          </button>
+          {active && (
+            <div className="absolute top-full right-0 mt-1 z-20 w-40 p-1.5 rounded-xl bg-surface2 border border-line shadow-xl animate-fadeIn">
+              <button
+                className="w-full text-left text-sm px-3 py-2 rounded-lg text-fg hover:bg-line transition"
+                onClick={() => navigate("/profile")}
+              >
+                Edit profile
+              </button>
+              <button
+                className="w-full text-left text-sm px-3 py-2 rounded-lg text-red-400 hover:bg-line transition"
+                onClick={() => logout()}
+              >
+                Log out
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Search Bar */}
+      {/* Search */}
       <div className="px-4 py-3">
-        <div className="flex items-center w-full border border-gray-600 rounded-full px-3 py-2 bg-black/30 focus-within:ring-1 focus-within:ring-blue-500 transition">
-          <FiSearch className="text-gray-400 mr-2 text-lg" />
+        <div className="flex items-center w-full rounded-xl px-3 py-2.5 bg-surface2 border border-line focus-within:border-accent/50 transition">
+          <FiSearch className="text-faint mr-2.5 text-base" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search..."
-            className="w-full bg-transparent outline-none text-sm text-white placeholder-gray-400"
+            placeholder="Search conversations"
+            className="w-full bg-transparent outline-none text-sm text-fg placeholder-faint"
           />
         </div>
       </div>
 
-      {/* User List */}
-      <div className="flex-1 overflow-y-auto px-2 md:px-3 space-y-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
+      {/* List */}
+      <div className="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5">
         {filteredUsers.length > 0 ? (
-          filteredUsers.map((user, index) => {
-
+          filteredUsers.map((user) => {
+            const isOnline = onlineUsers.includes(user._id);
+            const isActive = selectedUser?._id === user._id;
+            const unread = unseenMessages[user._id] || 0;
+            const last = lastMessages[user._id];
             return (
-              <div
+              <button
                 key={user._id}
-                onClick={() => {
-                  setIsChatOpen(true)
-                  HandleSelectedUser(user)
-                }}
-                className={`flex items-center justify-between gap-3 px-4 py-3 cursor-pointer rounded-lg transition 
-                  ${isChatOpen?._id === user._id
-                    ? "bg-blue-500/20 border border-blue-400"
-                    : "hover:bg-white/5"
-                  }`}
+                onClick={() => handleSelect(user)}
+                className={`group w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition relative
+                  ${isActive ? "bg-accent/10" : "hover:bg-surface2"}`}
               >
-                {/* Left: Profile + Name + Status */}
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative">
-                    <img
-                      src={user.profilePic}
-                      alt={user.fullName}
-                      className="w-11 h-11 rounded-full object-cover border border-gray-600"
-                    />
-                    <span
-                      className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#1c1f3a] 
-                      ${user.onlineStatus === "online" ? "bg-green-500" : "bg-gray-500"}`}
-                    ></span>
-                  </div>
+                {/* Active accent bar */}
+                {isActive && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-1 rounded-r bg-accent" />
+                )}
 
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-medium text-white truncate">
-                      {user.fullName}
-                    </span>
-                    <span
-                      className={`text-xs truncate ${user.onlineStatus === "online" ? "text-green-400" : "text-gray-400"
-                        }`}
-                    >
-                      {user.onlineStatus}
-                    </span>
-                  </div>
+                <div className="relative shrink-0">
+                  <img
+                    src={user.profilePic || assets.avatar_icon}
+                    alt={user.fullName}
+                    className="w-12 h-12 rounded-full object-cover border border-line"
+                  />
+                  <span
+                    className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface
+                    ${isOnline ? "bg-online" : "bg-faint"}`}
+                  />
                 </div>
 
-                {/* Right: Unread Badge */}
-                {user.unreadCount > 0 && (
-                  <span className="bg-blue-500 text-white text-xs font-semibold px-2 py-1 rounded-full min-w-[20px] text-center shadow">
-                    {user.unreadCount}
-                  </span>
-                )}
-              </div>
+                <div className="flex flex-col min-w-0 flex-1 gap-0.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`font-medium truncate ${isActive ? "text-fg" : "text-fg/90"}`}>
+                      {user.fullName}
+                    </span>
+                    {last && (
+                      <span className={`font-mono text-[10px] shrink-0 ${unread > 0 ? "text-accent" : "text-faint"}`}>
+                        {formatChatListTime(last.createdAt)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-xs truncate ${unread > 0 ? "text-fg/80 font-medium" : "text-muted"}`}>
+                      {previewText(last)}
+                    </span>
+                    {unread > 0 && (
+                      <span className="font-mono text-[10px] font-medium bg-accent text-accentink px-1.5 py-0.5 rounded-full min-w-[18px] text-center shrink-0">
+                        {unread}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
             );
           })
         ) : (
-          <p className="text-gray-400 text-center py-5">No users found</p>
+          <p className="text-faint text-sm text-center py-8">No conversations found</p>
         )}
       </div>
+
+      {/* Current user footer */}
+      {authUser && (
+        <div className="flex items-center gap-3 px-4 py-3 border-t border-line">
+          <img
+            src={authUser.profilePic || assets.avatar_icon}
+            alt=""
+            className="w-9 h-9 rounded-full object-cover border border-line"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-fg truncate">{authUser.fullName}</p>
+            <p className="font-mono text-[10px] tracking-wide text-online">ONLINE</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

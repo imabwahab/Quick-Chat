@@ -2,83 +2,38 @@ import React, { useState } from "react";
 import SideBar from "../components/SideBar";
 import ChatContainer from "../components/ChatContainer";
 import RightSideBar from "../components/RightSideBar";
+import { useChat } from "../context/ChatContext";
 
 const HomePage = () => {
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [isInfoOpen, setIsInfoOpen] = useState(false); // Info state appears in Mobile Mode
-
-
-  const HandleSelectedUser = (user) => {
-    setSelectedUser(user);
-    setIsChatOpen(true);
-  };
+  const { selectedUser } = useChat();
+  const isChatOpen = Boolean(selectedUser);
+  const [isInfoOpen, setIsInfoOpen] = useState(false); // info panel (mobile)
 
   return (
-    <div>
-      <div className="hidden md:block text-white h-screen w-full px-10 lg:px-20 backdrop-blur-2xl py-6">
-
-        {/* Website Mode */}
+    <div className="h-screen w-full p-0 md:p-4 lg:p-6">
+      {/* Desktop / tablet: edge-to-edge messenger shell */}
+      <div className="hidden md:block h-full">
         <div
-          className={`border-2   border-gray-600 rounded-2xl overflow-hidden hidden md:grid relative h-full backdrop-blur-xl
+          className={`h-full grid rounded-2xl overflow-hidden border border-line bg-surface/60 backdrop-blur-2xl
           ${isChatOpen
-              ? "md:grid-cols-[1fr_2fr_1fr]"
-              : "md:grid-cols-[1fr_2fr]"}      
-        `}
+              ? "grid-cols-[clamp(280px,28%,360px)_1fr_clamp(280px,26%,340px)]"
+              : "grid-cols-[clamp(300px,32%,380px)_1fr]"}`}
         >
-          {/* Sidebar */}
-          <SideBar
-            isChatOpen={isChatOpen}
-            setIsChatOpen={setIsChatOpen}
-            HandleSelectedUser={HandleSelectedUser}
-          />
-
-          {/* Chat */}
-          <ChatContainer
-            isChatOpen={isChatOpen}
-            setIsChatOpen={setIsChatOpen}
-            selectedUser={selectedUser}
-          />
-
-          {/* Right Sidebar */}
-          {isChatOpen && <RightSideBar
-            isChatOpen={isChatOpen}
-            selectedUser={selectedUser}
-          />}
+          <SideBar />
+          <ChatContainer setIsInfoOpen={setIsInfoOpen} />
+          {isChatOpen && <RightSideBar setIsInfoOpen={setIsInfoOpen} />}
         </div>
-
       </div>
 
-
-      {/* Mobile Mode */}
-      <div className=" flex md:hidden h-screen">
-        {/* Chat Log Section */}
-        {!isChatOpen && !isInfoOpen &&
-          <SideBar
-            isChatOpen={isChatOpen}
-            setIsChatOpen={setIsChatOpen}
-            HandleSelectedUser={HandleSelectedUser}
-          />}
-
-        {/* Chat Section */}
-        {isChatOpen &&
-          < ChatContainer
-            isChatOpen={isChatOpen}
-            setIsChatOpen={setIsChatOpen}
-            selectedUser={selectedUser}
-            isInfoOpen={isInfoOpen}
-            setIsInfoOpen={setIsInfoOpen}
-          />}
-
-        {/* Info Section */}
-        {isInfoOpen &&
-          <RightSideBar
-            isChatOpen={isChatOpen}
-            setIsChatOpen={setIsChatOpen}
-            setIsInfoOpen={setIsInfoOpen}
-            selectedUser={selectedUser}
-          />
-        }
+      {/* Mobile: one panel at a time */}
+      <div className="flex md:hidden h-full">
+        {!isChatOpen && !isInfoOpen && <SideBar />}
+        {isChatOpen && !isInfoOpen && (
+          <ChatContainer setIsInfoOpen={setIsInfoOpen} />
+        )}
+        {isChatOpen && isInfoOpen && (
+          <RightSideBar setIsInfoOpen={setIsInfoOpen} />
+        )}
       </div>
     </div>
   );

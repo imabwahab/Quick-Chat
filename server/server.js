@@ -12,9 +12,14 @@ import messageRouter from "./routes/messageRoutes.js";
 const app = express();
 const server = http.createServer(app);
 
-// Initialize Socket.io with permissive CORS for the dev frontend.
+// Allowed origins: a comma-separated CLIENT_URL in production, or any origin in dev.
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(",").map((origin) => origin.trim())
+  : "*";
+
+// Initialize Socket.io, restricting connections to the configured frontend origin(s).
 export const io = new Server(server, {
-  cors: { origin: "*" },
+  cors: { origin: allowedOrigins },
 });
 
 // Map of userId -> socketId for currently online users.
@@ -50,7 +55,7 @@ io.on("connection", (socket) => {
 
 // Middleware.
 app.use(express.json({ limit: "4mb" }));
-app.use(cors());
+app.use(cors({ origin: allowedOrigins }));
 
 // Routes.
 app.get("/api/status", (req, res) => res.send("Server is live"));

@@ -1,0 +1,27 @@
+# Render Blueprint for the Quick-Chat backend (Express + Socket.io).
+# On Render: New > Blueprint, connect this repo, and it reads this file.
+# The frontend deploys separately to Vercel (see user/vercel.json + README).
+services:
+  - type: web
+    name: quick-chat-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/status
+    envVars:
+      # Render sets PORT automatically; server.js reads process.env.PORT.
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      # Your deployed frontend origin, e.g. https://quick-chat.vercel.app
+      - key: CLIENT_URL
+        sync: false

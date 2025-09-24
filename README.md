@@ -90,6 +90,36 @@ Open the printed URL (default `http://localhost:5173`).
 2. Open a second account in a separate browser / incognito window to chat
    between two users and see real-time delivery and online status.
 
+## Deployment
+
+The two halves deploy to different hosts: the frontend is static (Vercel is ideal),
+while the backend needs a **persistent process** for Socket.io, so it goes on Render
+(Vercel's serverless functions can't hold WebSocket connections).
+
+### Backend → Render
+
+1. Push this repo to GitHub.
+2. On [Render](https://render.com): **New > Blueprint**, connect the repo. It reads
+   [`render.yaml`](render.yaml) and creates the `quick-chat-server` web service from `server/`.
+3. Add the environment variables when prompted: `MONGODB_URI`, `JWT_SECRET`,
+   `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and
+   `CLIENT_URL` (your Vercel frontend URL, e.g. `https://quick-chat.vercel.app`).
+   Render provides `PORT` automatically.
+4. Deploy and copy the service URL, e.g. `https://quick-chat-server.onrender.com`.
+
+> Free Render instances sleep when idle, so the first request after a pause has a
+> cold start of a few seconds.
+
+### Frontend → Vercel
+
+1. On [Vercel](https://vercel.com): **Add New > Project**, import the repo, and set the
+   **Root Directory** to `user/`. Vercel auto-detects Vite.
+2. Add an environment variable `VITE_BACKEND_URL` = your Render backend URL.
+3. Deploy. [`user/vercel.json`](user/vercel.json) handles SPA routing so deep links work.
+
+After both are live, make sure the backend's `CLIENT_URL` matches the Vercel domain
+so CORS and Socket.io accept the frontend.
+
 ## API overview
 
 | Method | Endpoint                       | Description                       |
